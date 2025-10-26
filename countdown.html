@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prüfungs-Countdown</title>
+  <style>
+    :root { --accent: #4f46e5; --bg: #0b1020; --fg: #e6e9f2; }
+    * { box-sizing: border-box; }
+    html,body { height: 100%; margin: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: var(--bg); color: var(--fg); display: grid; place-items: center; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 520px; border-radius: 16px; padding: 20px 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    h1 { font-size: 16px; margin: 0 0 10px; opacity: .9; letter-spacing: .2px; }
+    .title { font-weight: 700; }
+    .date { font-size: 12px; opacity: .7; margin-bottom: 14px; }
+    .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pill {
+      background: #121934; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 12px;
+      text-align: center;
+    }
+    .num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .label { font-size: 12px; opacity: .75; margin-top: 6px; }
+    .accent { color: var(--accent); }
+    .foot { margin-top: 14px; font-size: 12px; opacity: .7; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⏳ <span class="title">Prüfung</span></h1>
+    <div class="date"></div>
+    <div class="row">
+      <div class="pill"><div class="num accent" id="d">0</div><div class="label">Tage</div></div>
+      <div class="pill"><div class="num" id="h">0</div><div class="label">Std</div></div>
+      <div class="pill"><div class="num" id="m">0</div><div class="label">Min</div></div>
+      <div class="pill"><div class="num" id="s">0</div><div class="label">Sek</div></div>
+    </div>
+    <div class="foot" id="foot">Bleib dran – kleine Schritte, großer Effekt.</div>
+  </div>
+
+  <script>
+    // URL-Parameter: ?title=Englisch-Klausur&date=2025-11-20T08:00&accent=%23A855F7
+    const p = new URLSearchParams(location.search);
+    const title = p.get("title") || "Prüfung";
+    const iso = p.get("date") || "2025-11-20T08:00"; // Beispiel
+    const accent = p.get("accent") || "#4f46e5";
+    document.documentElement.style.setProperty("--accent", accent);
+    document.querySelector(".title").textContent = title;
+
+    // Zeitzone Europe/Berlin fest verwenden
+    const target = new Date(iso);
+    const fmt = new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin", weekday: "long", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit"
+    });
+    document.querySelector(".date").textContent = "Termin: " + fmt.format(target);
+
+    function tick() {
+      const now = new Date();
+      const diff = target - now;
+      const foot = document.getElementById("foot");
+      if (diff <= 0) {
+        document.getElementById("d").textContent = 0;
+        document.getElementById("h").textContent = 0;
+        document.getElementById("m").textContent = 0;
+        document.getElementById("s").textContent = 0;
+        foot.textContent = "Heute ist es so weit. Viel Erfolg! ✨";
+        return;
+      }
+      const d = Math.floor(diff / (1000*60*60*24));
+      const h = Math.floor((diff / (1000*60*60)) % 24);
+      const m = Math.floor((diff / (1000*60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("d").textContent = d;
+      document.getElementById("h").textContent = h;
+      document.getElementById("m").textContent = m;
+      document.getElementById("s").textContent = s;
+      requestAnimationFrame(()=>{}); // sorgt für ruhige Repaints in manchen Embeds
+    }
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+</html>
